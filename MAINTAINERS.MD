@@ -2,6 +2,5 @@
 | -----------------------| ----------------------------|----------------------------|
 | Deutsche Telekom AG | Axel Nennker | AxelNennker |
 | KDDI | Toshiyasu Wakayama | ToshiWakayama-KDDI |
-| Telefónica | José Luis Urien | jlurien |
-| Telefónica | Fernando Prado Cabrillo | fernandopradocabrillo |
+| Telefónica | Alberto Ramos | albertoramosmonagas |
 | Orange | Ludovic Robert | bigludo7 |
