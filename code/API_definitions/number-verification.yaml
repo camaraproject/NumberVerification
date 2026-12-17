@@ -14,9 +14,12 @@ info:
 
     # Relevant Definitions and Concepts
 
-    - **Network-Based Authentication**: Authentication mechanism based on the identification of the mobile phone.
-    A network operator knows to which subscriber a connected mobile phone belongs and what its associated phone number is.
-    - **SIM-Based Authentication**: Authentication mechanism based on the identification of the subscriber's SIM installed in the user's device. This mechanism relies on temporary tokens provided by the operator, as defined by [GSMA TS.43](https://www.gsma.com/newsroom/gsma_resources/ts-43-service-entitlement-configuration/) and [GSMA ASAC](https://www.gsma.com/newsroom/gsma_resources/asac-01-v1-0/).
+    - `Network-Based Authentication`: Authentication mechanism based on the identification of the mobile phone.
+    A network operator knows to which Subscriber a connected mobile phone belongs and what its associated phone number is.
+    - `SIM-Based Authentication`: Authentication mechanism based on the identification of the Subscriber's SIM installed in the user's device. This mechanism relies on temporary tokens provided by the operator, as defined by [GSMA TS.43](https://www.gsma.com/newsroom/gsma_resources/ts-43-service-entitlement-configuration/) and [GSMA ASAC](https://www.gsma.com/newsroom/gsma_resources/asac-01-v1-0/).
+    - `Subscriber`: The person or organisation with whom the mobile operator has a contract through which the phone number is provided. The owner, but not necessarily the user, of the phone number.
+    - `Primary Device`: Either the only device using the phone number or, where there is more than one, the main device using the phone number. Usually the smartphone used by the Subscriber. A given phone number will only be used by one primary device. Where the API provider cannot reliably identify the primary device, no device will be considered to be the primary device.
+    - `Companion Device`: Any other device being used by the Subscriber or their friends and family as part of a multi-SIM group. For example, a smartwatch or tablet device, or an additional smartphone that is not the primary device. See [GSMA TS.43](https://www.gsma.com/newsroom/gsma_resources/ts-43-service-entitlement-configuration/) for a technical definition of a companion device.
 
     # API Functionality
 
@@ -53,11 +56,20 @@ info:
     # Resources and Operations overview
 
     This API currently provides two endpoints which both require a **3-legged token** obtained by using one of the two methods indicated in _The Authentication Request_ section. This therefore **excludes** using, for example, SMS/OTP or user/password as an authentication method:
-    - The /verify endpoint checks whether the mobile phone number registered by the user with the API consumer matches the one actually associated with the mobile device.
+    - The `/verify` endpoint checks whether the mobile phone number registered by the user with the API consumer matches the one actually associated with the mobile device.
       It can receive either a hashed or a plain text phone number as input.
       It compares the received phone number with the user's phone number associated to the access token in order to respond **true/false**.
-    - The /device-phone-number endpoint returns the phone number associated by the network operator with the SIM in the end user's device.
+    
+    - The `/device-phone-number` endpoint returns the phone number associated by the network operator with the SIM in the end user's device.
 
+      Optionally, the API provider may return a `phoneNumberType` indicator. If provided, this gives additional information as to whether or not the provided phone number is part of a shared phone number group (i.e. multi-SIM). One of the following values may be returned:
+
+      - `primaryNumber`: The `phoneNumber` is either not part of a shared phone number group or, if shared with multiple devices, is that used by a single device which has been positively identified as the Primary Device using the phone number.
+      - `sharedNumber`:  The `phoneNumber` is shared by multiple devices, and the device has not been identified as the Primary Device, either because it is a known Companion Device, or because no single device can be identified as the Primary Device. It may be being used in a second smartphone, or in a Companion Device such as a smartwatch or tablet device.
+      - `alternativeNumber`: The  `phoneNumber` is an additional phone number allocated to the Subscriber, and is known not to be being used by the identified Primary Device. It may be being used in a second smartphone, or in a Companion Device such as a smartwatch or tablet device.
+      - `familyNumber`: The `phoneNumber` is an additional phone number allocated to the Subscriber and not used by the Primary Device. It is likely to be being used by someone other than the Subscriber themselves (e.g. a family member), perhaps as their only phone number.
+
+      If the optional `phoneNumberType` indicator is not provided, no assumption can be made by the API consumer as to the type of phone number they receive.
     <!-- CAMARA:MANDATORY:authorization-and-authentication:BEGIN -->
 
     # Authorization and authentication
@@ -214,9 +226,21 @@ components:
       properties:
         devicePhoneNumber:
           $ref: "../common/CAMARA_common.yaml#/components/schemas/PhoneNumber"
+        devicePhoneNumberType:
+          $ref: '#/components/schemas/PhoneNumberType'
     DevicePhoneNumberVerified:
       description: Number verification. True, if it matches
       type: boolean
+    PhoneNumberType:
+      description: |
+        Provides additional information about how the phone number is associated with the device
+        - `primaryNumber`: The `phoneNumber` is either not part of a shared phone number group or, if shared with multiple devices, is that used by a single device which has been positively identified as the Primary Device using the phone number.
+        - `sharedNumber`:  The `phoneNumber` is shared by multiple devices, and the device has not been identified as the Primary Device, either because it is a known Companion Device, or because no single device can be identified as the Primary Device. It may be being used in a second smartphone, or in a Companion Device such as a smartwatch or tablet device.
+        - `alternativeNumber`: The  `phoneNumber` is an additional phone number allocated to the Subscriber, and is known not to be being used by the identified Primary Device. It may be being used in a second smartphone, or in a Companion Device such as a smartwatch or tablet device.
+        - `familyNumber`: The `phoneNumber` is an additional phone number allocated to the Subscriber and not used by the Primary Device. It is likely to be being used by someone other than the Subscriber themselves (e.g. a family member), perhaps as their only phone number.
+      type: string
+      enum: [primaryNumber, sharedNumber, alternativeNumber, familyNumber]
+      example: primaryNumber
   responses:
     PhoneNumberVerificationPermissionDenied403:
       description: |
