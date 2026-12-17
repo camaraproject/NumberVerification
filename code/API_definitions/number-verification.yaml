@@ -59,7 +59,7 @@ info:
     - The `/verify` endpoint checks whether the mobile phone number registered by the user with the API consumer matches the one actually associated with the mobile device.
       It can receive either a hashed or a plain text phone number as input.
       It compares the received phone number with the user's phone number associated to the access token in order to respond **true/false**.
-    
+
     - The `/device-phone-number` endpoint returns the phone number associated by the network operator with the SIM in the end user's device.
 
       Optionally, the API provider may return a `phoneNumberType` indicator. If provided, this gives additional information as to whether or not the provided phone number is part of a shared phone number group (i.e. multi-SIM). One of the following values may be returned:
