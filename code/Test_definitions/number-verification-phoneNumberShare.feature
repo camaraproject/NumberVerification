@@ -33,6 +33,7 @@ Feature: CAMARA Number Verification API, vwip - Operation phoneNumberShare
     When the request "phoneNumberShare" is sent
     Then the response status code is 200
     And the response property "$.devicePhoneNumber" is equal to the phone number associated with the access token
+    And the response property "$.devicePhoneNumberType", if present, is equal to one of [primaryNumber, sharedNumber, alternativeNumber, familyNumber]
 
   # Generic 400 errors
 
