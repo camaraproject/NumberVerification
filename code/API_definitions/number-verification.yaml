@@ -180,6 +180,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NumberVerificationShareResponse'
+              examples:
+                Phone Number Only:
+                  $ref: "#/components/examples/PhoneNumberOnly"
+                Phone Number Is Used By Primary Device:
+                  $ref: "#/components/examples/PrimaryPhoneNumberUsedByPrimaryDevice"
+                Primary Phone Number Is Used By Companion Device:
+                  $ref: "#/components/examples/PrimaryPhoneNumberUsedByCompanionDevice"
+                An Alternative Phone Number Is Used By Device:
+                  $ref: "#/components/examples/AlternativePhoneNumberUsedByDevice"
         '400':
           $ref: "../common/CAMARA_common.yaml#/components/responses/BadRequest400"
         '401':
@@ -273,3 +282,23 @@ components:
                 status: 403
                 code: NUMBER_VERIFICATION.USER_NOT_AUTHENTICATED_BY_MOBILE_NETWORK
                 message: Client must authenticate via the mobile network to use this service
+  examples:
+    PhoneNumberOnly:
+      description: Only the phone number is returned, with no phone number type information
+      value:
+        devicePhoneNumber: "+123456789"
+    PrimaryPhoneNumberUsedByPrimaryDevice:
+      description: The phone number is being used either by only a single device or, if shared, by the identified primary device
+      value:
+        devicePhoneNumber: "+123456789"
+        devicePhoneNumberType: "primaryNumber"
+    PrimaryPhoneNumberUsedByCompanionDevice:
+      description: The phone number is shared and is not being used by the identified primary device
+      value:
+        devicePhoneNumber: "+123456789"
+        devicePhoneNumberType: "sharedNumber"
+    AlternativePhoneNumberUsedByDevice:
+      description: The phone number is an alternative to the primary phone number being used by the subscriber and is not being used by the primary device.
+      value:
+        devicePhoneNumber: "+987654321"
+        devicePhoneNumberType: "alternativeNumber"
